@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Todo List{% endblock %}
+
+{% block content %}
+<div class="app">
+    <header>
+        <h1>📋 Todo List</h1>
+        <p class="subtitle">记录你的待办事项</p>
+    </header>
+
+    <!-- Add Form -->
+    <form class="add-form" action="/add" method="post">
+        <input type="text" name="title" placeholder="输入新的待办事项..." required autofocus>
+        <button type="submit">添加</button>
+    </form>
+
+    <!-- Stats -->
+    <div class="stats">
+        {% set total = todos|length %}
+        {% set done = todos|selectattr("completed", "equalto", 1)|list|length %}
+        {% set pending = total - done %}
+        <span>共 <strong>{{ total }}</strong> 项</span>
+        <span class="done">已完成 <strong>{{ done }}</strong></span>
+        <span class="pending">待完成 <strong>{{ pending }}</strong></span>
+    </div>
+
+    <!-- Todo List -->
+    <ul class="todo-list">
+        {% for todo in todos %}
+        <li class="todo-item {% if todo.completed %}completed{% endif %}">
+            <form action="/toggle/{{ todo.id }}" method="post" class="toggle-form">
+                <button type="submit" class="checkbox" title="切换状态">
+                    {% if todo.completed %}
+                    ✅
+                    {% else %}
+                    ⬜
+                    {% endif %}
+                </button>
+            </form>
+            <span class="todo-title">{{ todo.title }}</span>
+            <span class="todo-time">{{ todo.created_at }}</span>
+            <form action="/delete/{{ todo.id }}" method="post" class="delete-form">
+                <button type="submit" class="delete-btn" title="删除">🗑️</button>
+            </form>
+        </li>
+        {% else %}
+        <li class="empty">
+            <p>✨ 还没有待办事项，在上面添加一条吧！</p>
+        </li>
+        {% endfor %}
+    </ul>
+
+    {% if done > 0 %}
+    <form action="/clear-completed" method="post" class="clear-form">
+        <button type="submit" class="clear-btn">清除已完成 ({{ done }})</button>
+    </form>
+    {% endif %}
+
+    <footer>
+        <p>Powered by FastAPI + SQLite</p>
+    </footer>
+</div>
+{% endblock %}
